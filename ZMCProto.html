@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZMC — CLASSIFIED</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --paper: #0c0c0c;
+            --border: #1e1e1e;
+            --green: #39ff14;
+            --green-dim: #1a7a08;
+            --red: #ff2a2a;
+            --amber: #ffb800;
+            --text: #c8c8c8;
+            --text-dim: #5a5a5a;
+            --stamp: rgba(255, 42, 42, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Space Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Scanlines */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.15) 2px,
+                rgba(0,0,0,0.15) 4px
+            );
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            border-bottom: 1px solid var(--border);
+            padding: 0.6rem 0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+        }
+
+        .topbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .topbar .status {
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .topbar .status::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: blink 1.4s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ── HEADER ── */
+        header {
+            padding: 4rem 0 2rem;
+            position: relative;
+        }
+
+        .doc-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+        }
+
+        .doc-label span { color: var(--red); }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.5rem, 12vw, 7.5rem);
+            letter-spacing: 0.04em;
+            line-height: 0.9;
+            color: #f0f0f0;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1 .accent { color: var(--green); }
+
+        /* Glitch on hover */
+        h1:hover { animation: glitch 0.3s steps(2) forwards; }
+
+        @keyframes glitch {
+            0%   { clip-path: inset(0 0 85% 0); transform: translate(-2px, 0); }
+            20%  { clip-path: inset(50% 0 30% 0); transform: translate(2px, 0); }
+            40%  { clip-path: inset(20% 0 60% 0); transform: translate(-1px, 0); }
+            60%  { clip-path: inset(70% 0 10% 0); transform: translate(1px, 0); }
+            80%  { clip-path: inset(30% 0 55% 0); transform: translate(0, 0); }
+            100% { clip-path: inset(0); transform: translate(0, 0); }
+        }
+
+        .classified-stamp {
+            display: inline-block;
+            border: 3px solid var(--red);
+            color: var(--red);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.25em;
+            padding: 0.2rem 0.7rem;
+            margin: 1.2rem 0 0.8rem;
+            transform: rotate(-2.5deg);
+            opacity: 0.75;
+        }
+
+        .subtitle {
+            font-size: clamp(0.78rem, 2vw, 0.95rem);
+            color: var(--text-dim);
+            max-width: 520px;
+            line-height: 1.75;
+            margin-top: 1.5rem;
+            border-left: 2px solid var(--green-dim);
+            padding-left: 1rem;
+        }
+
+        .subtitle strong { color: var(--text); }
+
+        /* ── DIVIDER ── */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 2.5rem 0;
+            position: relative;
+        }
+
+        .divider::after {
+            content: attr(data-label);
+            position: absolute;
+            top: -0.6rem;
+            left: 0;
+            background: var(--bg);
+            padding-right: 1rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.15em;
+        }
+
+        /* ── COST BREAKDOWN ── */
+        .ledger {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ledger::before {
+            content: 'BATCH #001 — COST LEDGER';
+            display: block;
+            background: var(--border);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            padding: 0.5rem 1.2rem;
+        }
+
+        .ledger-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.85rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+            gap: 1rem;
+            font-size: clamp(0.75rem, 2vw, 0.88rem);
+        }
+
+        .ledger-row:last-child { border-bottom: none; }
+
+        .ledger-row .label { color: var(--text-dim); flex: 1; }
+
+        .ledger-row .value {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .ledger-row.profit .label { color: var(--text-dim); font-style: italic; }
+        .ledger-row.profit .value { color: var(--text-dim); }
+
+        .ledger-row.total {
+            background: rgba(57, 255, 20, 0.04);
+            border-top: 1px solid var(--green-dim);
+        }
+
+        .ledger-row.total .label {
+            color: var(--green);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .ledger-row.total .value {
+            color: var(--green);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* ── INTEL NOTE ── */
+        .intel {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            line-height: 1.7;
+            padding: 1rem 0;
+        }
+
+        .intel .tag {
+            color: var(--amber);
+            margin-right: 0.4rem;
+        }
+
+        /* ── HOUSES ── */
+        .houses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .house-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.25rem 0.6rem;
+            border-radius: 1px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .house-tag:hover {
+            border-color: var(--green-dim);
+            color: var(--green);
+        }
+
+        /* ── WAITLIST ── */
+        .waitlist {
+            padding: 2rem 0 5rem;
+        }
+
+        .waitlist-header {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            letter-spacing: 0.06em;
+            margin-bottom: 0.5rem;
+        }
+
+        .waitlist-sub {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-bottom: 1.8rem;
+            line-height: 1.7;
+        }
+
+        .capacity-bar {
+            margin-bottom: 1.8rem;
+        }
+
+        .capacity-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.12em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .capacity-label .filled { color: var(--amber); }
+
+        .bar-track {
+            height: 3px;
+            background: var(--border);
+            border-radius: 0;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 43%;
+            background: var(--amber);
+            animation: fill-in 1.5s ease-out forwards;
+        }
+
+        @keyframes fill-in {
+            from { width: 0%; }
+            to { width: 43%; }
+        }
+
+        .form-row {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        input[type="email"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.85rem 1rem;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.82rem;
+            border-radius: 1px;
+            outline: none;
+            transition: border-color 0.2s;
+            letter-spacing: 0.04em;
+        }
+
+        input[type="email"]::placeholder { color: var(--text-dim); }
+
+        input[type="email"]:focus { border-color: var(--green-dim); }
+
+        button {
+            padding: 0.85rem 1.6rem;
+            background: transparent;
+            border: 1px solid var(--green);
+            color: var(--green);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.12em;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            border-radius: 1px;
+        }
+
+        button:hover {
+            background: var(--green);
+            color: var(--bg);
+        }
+
+        .success-message {
+            display: none;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--green);
+            padding: 1rem;
+            border: 1px solid var(--green-dim);
+            background: rgba(57, 255, 20, 0.04);
+            margin-top: 1rem;
+            line-height: 1.7;
+        }
+
+        .success-message::before {
+            content: '> ';
+            color: var(--green-dim);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.2rem 0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.62rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+        }
+
+        footer .container {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* ── REDACTED ── */
+        .redacted {
+            background: #c8c8c8;
+            color: transparent;
+            border-radius: 1px;
+            user-select: none;
+            padding: 0 3px;
+            display: inline-block;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 500px) {
+            .form-row { flex-direction: column; }
+            button { width: 100%; text-align: center; }
+            input[type="email"] { width: 100%; }
+            .topbar .container { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <div class="container">
+            <span>CHANNEL: ZMC-ENCRYPTED // TOR-READY</span>
+            <span class="status">SECURE CONNECTION ACTIVE</span>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <header>
+            <div class="doc-label">DOCUMENT ID: <span>ZMC-001-RESTRICTED</span> &nbsp;// &nbsp;CLEARANCE: OPEN</div>
+            <h1>THE<br><span class="accent">ZERO-MARKUP</span><br>CLUB</h1>
+            <div class="classified-stamp">MEMBERS ONLY</div>
+            <p class="subtitle">
+                You've been paying <strong>300% markups on decants</strong> because nobody told you the supply chain. We did the math. We source at cost. You just pay for the juice and the glass.<br><br>
+                No brand tax. No influencer cut. No middlemen.
+            </p>
+        </header>
+
+        <hr class="divider" data-label="// FINANCIAL DISCLOSURE">
+
+        <div class="ledger">
+            <div class="ledger-row">
+                <span class="label">5× 2ml Premium Juice (10ml total)</span>
+                <span class="value">$10.00</span>
+            </div>
+            <div class="ledger-row">
+                <span class="label">Glass Atomizers &amp; Labels</span>
+                <span class="value">$3.00</span>
+            </div>
+            <div class="ledger-row">
+                <span class="label">Shipping &amp; Processing</span>
+                <span class="value">$1.20</span>
+            </div>
+            <div class="ledger-row profit">
+                <span class="label">Our Profit</span>
+                <span class="value">$0.00</span>
+            </div>
+            <div class="ledger-row total">
+                <span class="label">YOUR TOTAL PRICE</span>
+                <span class="value">$14.20</span>
+            </div>
+        </div>
+
+        <div class="intel" style="margin-top: 1rem;">
+            <span class="tag">[NOTE]</span> Retail equivalent from boutique decant houses: $38-$60.
+        </div>
+
+        <hr class="divider" data-label="// THE CATCH — READ THIS">
+
+        <div class="intel">
+            <span class="tag">[TRANSPARENCY FILE]</span> Here's exactly what's in it for us. No fine print.
+        </div>
+
+        <div class="ledger" style="margin-bottom: 1rem;">
+            <div class="ledger-row" style="flex-direction: column; gap: 0.4rem; border-bottom: 1px solid var(--border);">
+                <span style="color: var(--amber); font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em;">01 — THE LIST IS THE PRODUCT</span>
+                <span class="label" style="font-size: 0.82rem; line-height: 1.75;">Every person who joins is a verified fragrance enthusiast who put their hand up and said "I care about this enough to seek it out." That list — this network — is genuinely valuable to niche houses, importers, and brands trying to reach people who actually buy. We're building the audience first. Monetization follows.</span>
+            </div>
+            <div class="ledger-row" style="flex-direction: column; gap: 0.4rem; border-bottom: 1px solid var(--border);">
+                <span style="color: var(--amber); font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em;">02 — FUTURE ADVERTISING AND PARTNERSHIPS</span>
+                <span class="label" style="font-size: 0.82rem; line-height: 1.75;">Once this network has real density, we'll work with smaller houses and distributors who want exposure to serious buyers — not casual browsers. Sponsored drops, exclusive previews, early-access releases. The kind of stuff that's actually useful to you. Your data may eventually be part of that value exchange. We're telling you upfront so there are no surprises.</span>
+            </div>
+            <div class="ledger-row" style="flex-direction: column; gap: 0.4rem; border-bottom: 1px solid var(--border);">
+                <span style="color: var(--amber); font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em;">03 — THIS IS ALSO MY PERSONAL VAULT</span>
+                <span class="label" style="font-size: 0.82rem; line-height: 1.75;">Full transparency: I'm a fragrance addict. Running this operation means I get to source and smell things I'd never otherwise access — discontinued lines, small-batch releases, expensive clones I can't justify buying a full bottle of. That's a real benefit to me. The cost model works because sourcing in batches is how I fund my own habit. You're not subsidizing me — you're splitting the economics of something I was already going to do.</span>
+            </div>
+            <div class="ledger-row" style="flex-direction: column; gap: 0.4rem;">
+                <span style="color: var(--green); font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em;">THE DEAL, PLAINLY</span>
+                <span class="label" style="font-size: 0.82rem; line-height: 1.75;">You get access to high-end juice at cost. I get a curated network and first smell of everything. Eventually, brands and houses get a direct line to the most engaged fragrance buyers on the internet. Nobody's getting played. That's the whole model.</span>
+            </div>
+        </div>
+
+        <hr class="divider" data-label="// SOURCE INTELLIGENCE">
+
+        <div class="intel">
+            <span class="tag">[CONFIRMED HOUSES]</span>
+        </div>
+        <div class="houses">
+            <span class="house-tag">DUA</span>
+            <span class="house-tag">MONTAGNE</span>
+            <span class="house-tag">BOSS</span>
+            <span class="house-tag">ARABIYAT PRESTIGE</span>
+            <span class="house-tag">ARMAF</span>
+            <span class="house-tag">AFNAN</span>
+            <span class="house-tag">ARABIAN OUD</span>
+            <span class="house-tag">MAJESTY PARFUMS</span>
+            <span class="house-tag">BARRETTS</span>
+            <span class="house-tag">MONTBLANC</span>
+            <span class="house-tag">LATTAFA</span>
+            <span class="house-tag">KENNETH COLE</span>
+            <span class="house-tag">GUCCI</span>
+            <span class="house-tag">MAISON ALHAMRA</span>
+            <span class="house-tag">XO ORIENTICA</span>
+            <span class="house-tag">FRENCH AVENUE</span>
+            <span class="house-tag">DOLCE & GABBANA</span>
+            <span class="house-tag">VIKTOR & ROLF</span>
+            <span class="house-tag">VERSACE</span>
+            <span class="house-tag">TOM FORD</span>
+            <span class="house-tag">PERFUME PARLOR</span>
+            <span class="house-tag">GIVENCHY</span>
+            <span class="house-tag">AL HARAMAIN</span>
+            <span class="house-tag">LALIQUE</span>
+        </div>
+        <div class="intel">
+            <span class="tag">[STATUS]</span> Batch #001 formulas finalized. Sourcing complete. Awaiting headcount.
+        </div>
+
+        <hr class="divider" data-label="// ACCESS REQUEST">
+
+        <div class="waitlist">
+            <div class="waitlist-header">REQUEST ACCESS — BATCH #001</div>
+            <p class="waitlist-sub">Limited to 100 orders. Submit your identifier below. You'll receive a store password when the drop unlocks. You've read the transparency file — you know what this is.</p>
+
+            <div class="capacity-bar">
+                <div class="capacity-label">
+                    <span>CAPACITY</span>
+                    <span class="filled">43 / 100 SLOTS CLAIMED</span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill"></div>
+                </div>
+            </div>
+
+            <form id="emailForm">
+                <div class="form-row">
+                    <input type="email" id="emailInput" placeholder="your@email.address" required>
+                    <button type="submit">REQUEST ACCESS →</button>
+                </div>
+            </form>
+            <div class="success-message" id="successMsg">
+                Request logged. Stand by for access credentials. Check your inbox — including spam.
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="container">
+            <span>ZMC // BATCH #001 // <span class="redacted">LOCATION REDACTED</span></span>
+            <span>ZERO MARKUP. ZERO BULLSHIT.</span>
+        </div>
+    </footer>
+
+    <script>
+       // --- 1. LEAD CAPTURE LOGIC ---
+        document.getElementById('emailForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const submitBtn = e.target.querySelector('button');
+            
+            // Visual feedback for the user
+            submitBtn.innerText = "ENCRYPTING...";
+            submitBtn.disabled = true;
+
+            // PASTE YOUR GOOGLE WEB APP URL BETWEEN THE QUOTES BELOW
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbxT77KDb8O6uuvjikYHo4Ppwn_zIZnMyQNZZDWZ4EwGo4Qm1x9WfamjQCJmsEUaEfHU/exec';
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors', 
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `email=${encodeURIComponent(email)}`
+            })
+            .then(() => {
+                // Success: Hide form and show the success message
+                document.getElementById('emailForm').style.display = 'none';
+                document.getElementById('successMsg').style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Extraction Error:', error);
+                submitBtn.innerText = "RETRY ACCESS";
+                submitBtn.disabled = false;
+            });
+        });
+
+        // Subtle random glitch on title
+        const h1 = document.querySelector('h1');
+        setInterval(() => {
+            if (Math.random() < 0.08) {
+                h1.style.textShadow = `${Math.random()*4-2}px 0 var(--green), ${Math.random()*4-2}px 0 var(--red)`;
+                setTimeout(() => h1.style.textShadow = 'none', 80);
+            }
+        }, 1200);
+    </script>
+
+</body>
+</html>
